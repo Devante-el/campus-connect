@@ -1,0 +1,125 @@
+import Link from "next/link";
+import { EmptyState } from "@/components/empty-state";
+import { PageGrid, PageHeader } from "@/components/page-grid";
+import { PostCard } from "@/components/post-card";
+import { PostComposer } from "@/components/post-composer";
+import {
+  CommunityRows,
+  IncomingRequestRows,
+  RailTitle,
+} from "@/components/rail";
+import { getCommunities } from "@/lib/queries/communities";
+import { getIncomingRequests } from "@/lib/queries/friends";
+import { countPosts, getFeedPosts } from "@/lib/queries/posts";
+import { requireViewer } from "@/lib/session";
+
+const PAGE_STEP = 12;
+const MAX_LIMIT = 60;
+
+export default async function FeedPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ limit?: string }>;
+}) {
+  const viewer = await requireViewer();
+  const sp = await searchParams;
+  const requested = Number(sp.limit);
+  const limit =
+    Number.isInteger(requested) && requested > 0
+      ? Math.min(requested, MAX_LIMIT)
+      : PAGE_STEP;
+
+  const [posts, total, communities, incoming] = await Promise.all([
+    getFeedPosts(viewer.student_id, limit),
+    countPosts(),
+    getCommunities(viewer.student_id),
+    getIncomingRequests(viewer.student_id),
+  ]);
+
+  const hasMore = posts.length < total && limit < MAX_LIMIT;
+  const nextLimit = Math.min(limit + PAGE_STEP, MAX_LIMIT);
+
+  return (
+    <PageGrid
+      main={
+        <>
+          <PageHeader
+            title="Feed"
+            right={
+              <span className="font-mono text-xs text-ink-muted">
+                @{viewer.username}
+              </span>
+            }
+          />
+
+          <PostComposer
+            viewer={viewer}
+            communities={communities.map((c) => ({
+              community_id: c.community_id,
+              name: c.name,
+            }))}
+          />
+
+          {posts.length === 0 ? (
+            <EmptyState
+              icon="home"
+              title="Belum ada postingan"
+              body="Jadilah yang pertama menulis di feed kampus."
+            />
+          ) : (
+            <section aria-label="Postingan terbaru" className="space-y-4">
+              {posts.map((post) => (
+                <PostCard
+                  key={post.post_id}
+                  post={post}
+                  viewerId={viewer.student_id}
+                />
+              ))}
+            </section>
+          )}
+
+          {posts.length > 0 ? (
+            <div className="flex flex-col items-center gap-2 pt-1">
+              {hasMore ? (
+                <Link
+                  href={`/?limit=${nextLimit}`}
+                  className="btn btn-secondary"
+                >
+                  Muat lebih banyak
+                </Link>
+              ) : null}
+              <p className="text-xs text-ink-muted">
+                Menampilkan {posts.length} dari {total} postingan.
+              </p>
+            </div>
+          ) : null}
+        </>
+      }
+      aside={
+        <>
+          <section className="card p-4" aria-label="Komunitas">
+            <RailTitle
+              title="Komunitas"
+              link={{ href: "/communities", label: "Lihat semua" }}
+            />
+            <CommunityRows communities={communities} />
+          </section>
+
+          <section className="card p-4" aria-label="Permintaan teman">
+            <RailTitle
+              title="Permintaan teman"
+              link={{ href: "/friends", label: "Kelola" }}
+            />
+            {incoming.length === 0 ? (
+              <p className="mt-3 text-sm text-ink-muted">
+                Belum ada permintaan masuk.
+              </p>
+            ) : (
+              <IncomingRequestRows requests={incoming.slice(0, 3)} />
+            )}
+          </section>
+        </>
+      }
+    />
+  );
+}

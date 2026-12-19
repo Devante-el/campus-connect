@@ -1,0 +1,338 @@
+/* Hallmark · pre-emit critique: P4 H5 E4 S3 R5 V4 · weakest: S, tata letak mengikuti referensi Stitch dari user; improvisasi di token warna, tipografi, state, dan dark theme */
+@import "tailwindcss";
+
+/* dark: aktif lewat class .dark di <html> (bukan langsung media query), supaya toggle bisa mengalahkan preferensi sistem */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Token warna diambil dari referensi Stitch (hijau kampus #00462A, rust #A7391B, maroon #65292D, sage),
+   lalu dirapikan: permukaan tidak putih murni, border rambut, dan satu set nilai untuk tema gelap. */
+:root {
+  color-scheme: light;
+  --canvas: #f1f5f0;
+  --surface: #fcfdfb;
+  --surface-2: #e9eee8;
+  --surface-3: #f2f6f1;
+  --ink: #17241d;
+  --ink-muted: #53645a;
+  --line: #dbe4dc;
+  --line-strong: #7f9187;
+  --primary: #00462a;
+  --primary-hover: #00351f;
+  --on-primary: #ffffff;
+  --primary-soft: #dcebe1;
+  --primary-text: #00462a;
+  --danger: #b3261e;
+  --danger-soft: #f7ddd9;
+  --focus: #0a623c;
+
+  /* palet avatar (4 warna, dipakai bergilir per student_id) */
+  --av-0-bg: #00462a;
+  --av-0-fg: #e6f2eb;
+  --av-1-bg: #a7391b;
+  --av-1-fg: #fff0ea;
+  --av-2-bg: #65292d;
+  --av-2-fg: #fcedee;
+  --av-3-bg: #b5ccbc;
+  --av-3-fg: #173325;
+
+  --card-shadow: 0 1px 2px rgb(13 35 24 / 0.04);
+}
+
+/* Hallmark · waive 48 · .dark adalah blok definisi token; @theme inline memetakan tiap var ke utilitas Tailwind · nilai warna mentah memang tempatnya di sini */
+.dark {
+  color-scheme: dark;
+  --canvas: #0d1411;
+  --surface: #141e19;
+  --surface-2: #1e2b24;
+  --surface-3: #17231d;
+  --ink: #e3eee7;
+  --ink-muted: #9bb0a4;
+  --line: #26352d;
+  --line-strong: #62806f;
+  --primary: #8fd3ae;
+  --primary-hover: #a9e0c2;
+  --on-primary: #082017;
+  --primary-soft: #1c3529;
+  --primary-text: #a3ddbc;
+  --danger: #ff9e93;
+  --danger-soft: #3b1f1c;
+  --focus: #9fe0bd;
+
+  --av-0-bg: #2c6b4e;
+  --av-0-fg: #e9f5ee;
+  --av-1-bg: #b2522e;
+  --av-1-fg: #fff1eb;
+  --av-2-bg: #8a3d45;
+  --av-2-fg: #fdedee;
+  --av-3-bg: #46624f;
+  --av-3-fg: #e8f3ec;
+
+  --card-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+}
+
+/* Token Tailwind: nama kelas tetap (bg-surface, text-ink, border-line) nilainya ikut tema. */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-text: var(--primary-text);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+
+  --font-sans: var(--font-body-var), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-var), var(--font-body-var), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-var), ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+@layer base {
+  html {
+    background: var(--canvas);
+    scrollbar-color: var(--line-strong) var(--canvas);
+    overflow-x: clip;
+  }
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    overflow-x: clip;
+    font-family: var(--font-body-var), ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--primary-soft);
+    color: var(--primary-text);
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    box-shadow: var(--card-shadow);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1.15rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.1;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  }
+  /* Tombol nonaktif (mis. isi form masih kosong): gaya redup yang tetap jelas, bukan transparan */
+  .btn:disabled {
+    cursor: not-allowed;
+    background: var(--surface-2);
+    color: var(--ink-muted);
+    border-color: var(--line);
+    opacity: 1;
+  }
+  .btn:active:not(:disabled),
+  .chip:active,
+  .icon-btn:active {
+    transform: translateY(1px);
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+  }
+  /* Sekunder = garis tepi saja (tanpa isi), supaya beda jelas dari tombol nonaktif yang berisi redup */
+  .btn-secondary {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--surface-2);
+  }
+  .btn-quiet {
+    background: transparent;
+    color: var(--ink-muted);
+  }
+  .btn-quiet:hover:not(:disabled) {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+  /* untuk tombol di atas latar hijau tua (header komunitas) */
+  .btn-contrast {
+    background: var(--on-primary);
+    color: var(--primary);
+  }
+  .btn-contrast:hover:not(:disabled) {
+    background: var(--surface);
+    color: var(--primary-text);
+  }
+  .btn-sm {
+    min-height: 2.5rem;
+    padding: 0 0.85rem;
+    font-size: 0.8125rem;
+  }
+
+  /* chip: tombol kecil berikon (like, komentar) dan tab */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    padding: 0 0.8rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  }
+  .chip:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+  .chip-on {
+    background: var(--primary-soft);
+    border-color: transparent;
+    color: var(--primary-text);
+    font-weight: 600;
+  }
+  .chip-on:hover {
+    background: var(--primary-soft);
+    color: var(--primary-text);
+  }
+
+  .field {
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 1px solid var(--line);
+    background: var(--surface-3);
+    padding: 0.7rem 0.85rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .field::placeholder {
+    color: var(--ink-muted);
+  }
+  .field:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+    border-color: var(--focus);
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    color: var(--ink-muted);
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .icon-btn:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 0.5rem;
+    padding: 0.15rem 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .badge-soft {
+    background: var(--primary-soft);
+    color: var(--primary-text);
+  }
+  .badge-neutral {
+    background: var(--surface-2);
+    color: var(--ink-muted);
+  }
+  .badge-contrast {
+    background: color-mix(in srgb, var(--on-primary) 18%, transparent);
+    color: var(--on-primary);
+  }
+  .badge-danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  .icon-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.875rem;
+    flex-shrink: 0;
+  }
+  .tone-0 { background: var(--av-0-bg); color: var(--av-0-fg); }
+  .tone-1 { background: var(--av-1-bg); color: var(--av-1-fg); }
+  .tone-2 { background: var(--av-2-bg); color: var(--av-2-fg); }
+  .tone-3 { background: var(--av-3-bg); color: var(--av-3-fg); }
+
+  .av-0 { background: var(--av-0-bg); color: var(--av-0-fg); }
+  .av-1 { background: var(--av-1-bg); color: var(--av-1-fg); }
+  .av-2 { background: var(--av-2-bg); color: var(--av-2-fg); }
+  .av-3 { background: var(--av-3-bg); color: var(--av-3-fg); }
+
+  .account-option {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 4rem;
+    padding: 0.75rem;
+    border-radius: 0.875rem;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    text-align: left;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  }
+  .account-option:hover {
+    background: var(--surface-2);
+    border-color: var(--line-strong);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
