@@ -70,108 +70,122 @@ export default async function FriendsPage({
     <PageGrid
       main={
         <>
-          <PageHeader title="Teman" right={<span className="font-mono text-xs text-ink-muted">@{viewer.username}</span>} />
+          <PageHeader
+            title="Teman"
+            right={<span className="font-mono text-[11px] text-ink-muted">@{viewer.username}</span>}
+          />
 
-          <section className="card p-4 sm:p-5" aria-labelledby="cari-title">
-            <h2 id="cari-title" className="font-display text-[15px] font-bold text-ink">
-              Cari mahasiswa
-            </h2>
-            <form method="GET" action="/friends" role="search" className="mt-3 flex flex-wrap items-center gap-2">
-              <input type="hidden" name="tab" value={tab} />
-              <label htmlFor="friend-search" className="sr-only">
-                Cari mahasiswa berdasarkan nama atau username
-              </label>
-              <input
-                id="friend-search"
-                name="q"
-                type="search"
-                defaultValue={q}
-                placeholder="Nama atau username"
-                className="field min-w-0 flex-1 sm:min-w-[260px]"
-              />
-              <button type="submit" className="btn btn-primary">
-                <Icon name="search" size={16} />
-                Cari
-              </button>
-            </form>
-
-            {q ? (
-              <div className="mt-4 border-t border-line pt-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm font-semibold text-ink">Hasil untuk &ldquo;{q}&rdquo;</p>
-                  <Link
-                    href={tabHref(tab, "")}
-                    className="inline-flex min-h-11 items-center text-xs font-semibold text-primary-text underline-offset-2 hover:underline"
-                  >
-                    Hapus pencarian
-                  </Link>
+          <section className="card overflow-hidden" aria-labelledby="cari-title">
+            <span className="stripe" aria-hidden="true" />
+            <div className="flex flex-col gap-3 p-4 sm:p-5">
+              <h2 id="cari-title" className="text-[13.5px] font-semibold leading-tight text-ink">
+                Cari mahasiswa
+              </h2>
+              <form method="GET" action="/friends" role="search" className="flex items-center gap-2">
+                <input type="hidden" name="tab" value={tab} />
+                <label htmlFor="friend-search" className="sr-only">
+                  Cari mahasiswa berdasarkan nama atau username
+                </label>
+                <div className="relative min-w-0 flex-1">
+                  <Icon
+                    name="search"
+                    size={18}
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted"
+                  />
+                  <input
+                    id="friend-search"
+                    name="q"
+                    type="search"
+                    defaultValue={q}
+                    placeholder="Nama atau username"
+                    className="field field-pill pl-10"
+                  />
                 </div>
-                {results.length === 0 ? (
-                  <p className="mt-2 text-sm text-ink-muted">Tidak ada mahasiswa yang cocok.</p>
-                ) : (
-                  <ul className="mt-1 divide-y divide-line">
-                    {results.map((s) => (
-                      <li key={s.student_id} className="flex flex-wrap items-center gap-3 py-3">
-                        <Avatar student={s} size="sm" />
-                        <div className="min-w-0 flex-1">
-                          <Link
-                            href={`/profile/${s.username}`}
-                            className="block truncate text-sm font-semibold text-ink hover:underline hover:underline-offset-2"
-                          >
-                            {s.full_name}
-                          </Link>
-                          <span className="block truncate font-mono text-[11px] text-ink-muted">@{s.username}</span>
-                        </div>
-                        <SearchAction student={s} />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            ) : null}
+                <button type="submit" className="btn btn-primary w-11 shrink-0 px-0" aria-label="Cari">
+                  <Icon name="search" size={18} />
+                </button>
+              </form>
+
+              {q ? (
+                <div className="border-t border-line pt-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-[13.5px] font-semibold text-ink">Hasil untuk &ldquo;{q}&rdquo;</p>
+                    <Link
+                      href={tabHref(tab, "")}
+                      className="inline-flex min-h-11 items-center text-[12px] font-semibold text-primary-text hover:underline hover:underline-offset-2"
+                    >
+                      Hapus pencarian
+                    </Link>
+                  </div>
+                  {results.length === 0 ? (
+                    <p className="mt-2 text-[13px] text-ink-muted">Tidak ada mahasiswa yang cocok.</p>
+                  ) : (
+                    <ul className="mt-1 divide-y divide-line">
+                      {results.map((s) => (
+                        <li key={s.student_id} className="flex flex-wrap items-center gap-3 py-3">
+                          <Avatar student={s} size="md" />
+                          <div className="min-w-0 flex-1">
+                            <Link
+                              href={`/profile/${s.username}`}
+                              className="block min-h-6 truncate text-[14px] font-semibold leading-6 text-ink hover:underline hover:underline-offset-2"
+                            >
+                              {s.full_name}
+                            </Link>
+                            <span className="block truncate font-mono text-[11px] text-ink-muted">@{s.username}</span>
+                          </div>
+                          <SearchAction student={s} />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ) : null}
+            </div>
           </section>
 
-          <section className="card p-4 sm:p-5" aria-label="Daftar pertemanan">
-            <nav aria-label="Jenis daftar" className="grid grid-cols-3 gap-1 rounded-full bg-surface-2 p-1">
-              {TABS.map((t) => {
-                const active = t.key === tab;
-                return (
-                  <Link
-                    key={t.key}
-                    href={tabHref(t.key, q)}
-                    aria-label={`${t.label} (${counts[t.key]})`}
-                    aria-current={active ? "page" : undefined}
-                    className={`flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-full px-2 text-[13px] transition-colors sm:px-3.5 ${
-                      active
-                        ? "bg-surface font-semibold text-ink shadow-sm"
-                        : "font-medium text-ink-muted hover:text-ink"
-                    }`}
-                  >
-                    <Icon name={t.icon} size={17} />
-                    <span className="hidden truncate sm:inline">{t.label}</span>
-                    <span className="font-mono text-xs font-medium">{counts[t.key]}</span>
-                  </Link>
-                );
-              })}
-            </nav>
+          <div className="flex flex-wrap items-center gap-2 px-1" role="navigation" aria-label="Jenis daftar">
+            {TABS.map((t) => {
+              const active = t.key === tab;
+              return (
+                <Link
+                  key={t.key}
+                  href={tabHref(t.key, q)}
+                  aria-label={`${t.label} (${counts[t.key]})`}
+                  aria-current={active ? "page" : undefined}
+                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[12.5px] font-semibold transition-colors ${
+                    active
+                      ? "pill-active shadow-[var(--panel-shadow)]"
+                      : "bg-[var(--surface-3)] text-ink-muted hover:bg-[var(--surface-hover)] hover:text-ink"
+                  }`}
+                >
+                  <Icon name={t.icon} size={16} />
+                  <span className="hidden sm:inline">{t.label}</span>
+                  <span className="tabular-nums">{counts[t.key]}</span>
+                </Link>
+              );
+            })}
+          </div>
 
+          <section className="card p-4 sm:p-5" aria-label="Daftar pertemanan">
             {tab === "incoming" ? (
               incoming.length === 0 ? (
-                <p className="mt-4 text-sm text-ink-muted">Belum ada permintaan masuk.</p>
+                <p className="text-[13px] leading-relaxed text-ink-muted">Belum ada permintaan masuk.</p>
               ) : (
-                <ul className="mt-2 divide-y divide-line">
+                <ul className="divide-y divide-line">
                   {incoming.map((r) => (
                     <li key={r.student_id} className="flex flex-wrap items-center gap-3 py-3">
-                      <Avatar student={r} size="sm" />
+                      <Avatar student={r} size="md" />
                       <div className="min-w-0 flex-1">
                         <Link
                           href={`/profile/${r.username}`}
-                          className="block truncate text-sm font-semibold text-ink hover:underline hover:underline-offset-2"
+                          className="block min-h-6 truncate text-[14px] font-semibold leading-6 text-ink hover:underline hover:underline-offset-2"
                         >
                           {r.full_name}
                         </Link>
-                        <span className="block font-mono text-[11px] text-ink-muted">@{r.username}</span>
-                        <span className="block text-xs text-ink-muted">{timeAgo(new Date(r.created_at))}</span>
+                        <span className="block truncate font-mono text-[11px] text-ink-muted">@{r.username}</span>
+                        <span className="block font-mono text-[11px] text-ink-muted">
+                          {timeAgo(new Date(r.created_at))}
+                        </span>
                       </div>
                       <RespondForms requesterId={r.student_id} compact />
                     </li>
@@ -182,23 +196,25 @@ export default async function FriendsPage({
 
             {tab === "outgoing" ? (
               outgoing.length === 0 ? (
-                <p className="mt-4 text-sm text-ink-muted">Belum ada permintaan terkirim.</p>
+                <p className="text-[13px] leading-relaxed text-ink-muted">Belum ada permintaan terkirim.</p>
               ) : (
-                <ul className="mt-2 divide-y divide-line">
+                <ul className="divide-y divide-line">
                   {outgoing.map((r) => (
-                    <li key={r.student_id} className="flex flex-wrap items-center gap-3 py-3">
-                      <Avatar student={r} size="sm" />
+                    <li key={r.student_id} className="flex items-center gap-3 py-3">
+                      <Avatar student={r} size="md" />
                       <div className="min-w-0 flex-1">
                         <Link
                           href={`/profile/${r.username}`}
-                          className="block truncate text-sm font-semibold text-ink hover:underline hover:underline-offset-2"
+                          className="block min-h-6 truncate text-[14px] font-semibold leading-6 text-ink hover:underline hover:underline-offset-2"
                         >
                           {r.full_name}
                         </Link>
-                        <span className="block font-mono text-[11px] text-ink-muted">@{r.username}</span>
-                        <span className="block text-xs text-ink-muted">{timeAgo(new Date(r.created_at))}</span>
+                        <span className="block truncate font-mono text-[11px] text-ink-muted">@{r.username}</span>
+                        <span className="block font-mono text-[11px] text-ink-muted">
+                          {timeAgo(new Date(r.created_at))}
+                        </span>
                       </div>
-                      <span className="badge badge-neutral">Menunggu</span>
+                      <span className="badge badge-neutral shrink-0">Menunggu</span>
                     </li>
                   ))}
                 </ul>
@@ -207,24 +223,24 @@ export default async function FriendsPage({
 
             {tab === "friends" ? (
               friends.length === 0 ? (
-                <p className="mt-4 text-sm text-ink-muted">
+                <p className="text-[13px] leading-relaxed text-ink-muted">
                   Belum ada teman. Cari mahasiswa di form pencarian untuk mulai.
                 </p>
               ) : (
-                <ul className="mt-2 divide-y divide-line">
+                <ul className="divide-y divide-line">
                   {friends.map((f) => (
-                    <li key={f.student_id} className="flex flex-wrap items-center gap-3 py-3">
-                      <Avatar student={f} size="sm" />
+                    <li key={f.student_id} className="flex items-center gap-3 py-3">
+                      <Avatar student={f} size="md" />
                       <div className="min-w-0 flex-1">
                         <Link
                           href={`/profile/${f.username}`}
-                          className="block truncate text-sm font-semibold text-ink hover:underline hover:underline-offset-2"
+                          className="block min-h-6 truncate text-[14px] font-semibold leading-6 text-ink hover:underline hover:underline-offset-2"
                         >
                           {f.full_name}
                         </Link>
-                        <span className="block font-mono text-[11px] text-ink-muted">@{f.username}</span>
+                        <span className="block truncate font-mono text-[11px] text-ink-muted">@{f.username}</span>
                       </div>
-                      <Link href={`/profile/${f.username}`} className="btn btn-secondary btn-sm">
+                      <Link href={`/profile/${f.username}`} className="btn btn-secondary btn-sm shrink-0">
                         Lihat profil
                       </Link>
                     </li>
@@ -236,10 +252,12 @@ export default async function FriendsPage({
         </>
       }
       aside={
-        <section className="card p-4" aria-label="Kenali mahasiswa">
+        <section className="rail-card p-5" aria-label="Kenali mahasiswa">
           <RailTitle title="Kenali mahasiswa" />
           {suggestions.length === 0 ? (
-            <p className="mt-3 text-sm text-ink-muted">Tidak ada saran pertemanan untuk saat ini.</p>
+            <p className="mt-3 text-[13px] leading-relaxed text-ink-muted">
+              Tidak ada saran pertemanan untuk saat ini.
+            </p>
           ) : (
             <SuggestionRows people={suggestions} />
           )}

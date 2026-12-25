@@ -44,42 +44,49 @@ export default async function FeedPage({
       main={
         <>
           <PageHeader
-            title="Feed"
+            title="Untuk Kamu"
             right={
-              <span className="font-mono text-xs text-ink-muted">
+              <span className="font-mono text-[11px] text-ink-muted">
                 @{viewer.username}
               </span>
             }
           />
 
-          <PostComposer
-            viewer={viewer}
-            communities={communities.map((c) => ({
-              community_id: c.community_id,
-              name: c.name,
-            }))}
-          />
-
-          {posts.length === 0 ? (
-            <EmptyState
-              icon="home"
-              title="Belum ada postingan"
-              body="Jadilah yang pertama menulis di feed kampus."
+          <div className="sheet">
+            <span className="stripe" aria-hidden="true" />
+            <PostComposer
+              viewer={viewer}
+              communities={communities.map((c) => ({
+                community_id: c.community_id,
+                name: c.name,
+              }))}
+              embedded
             />
-          ) : (
-            <section aria-label="Postingan terbaru" className="space-y-4">
-              {posts.map((post) => (
-                <PostCard
-                  key={post.post_id}
-                  post={post}
-                  viewerId={viewer.student_id}
+
+            {posts.length === 0 ? (
+              <div className="p-5 sm:p-6">
+                <EmptyState
+                  icon="home"
+                  title="Belum ada postingan"
+                  body="Jadilah yang pertama menulis di feed kampus."
                 />
-              ))}
-            </section>
-          )}
+              </div>
+            ) : (
+              <section aria-label="Postingan terbaru" className="flex flex-col">
+                {posts.map((post) => (
+                  <PostCard
+                    key={post.post_id}
+                    post={post}
+                    viewerId={viewer.student_id}
+                    embedded
+                  />
+                ))}
+              </section>
+            )}
+          </div>
 
           {posts.length > 0 ? (
-            <div className="flex flex-col items-center gap-2 pt-1">
+            <div className="flex flex-col items-center gap-2 pt-2">
               {hasMore ? (
                 <Link
                   href={`/?limit=${nextLimit}`}
@@ -88,7 +95,7 @@ export default async function FeedPage({
                   Muat lebih banyak
                 </Link>
               ) : null}
-              <p className="text-xs text-ink-muted">
+              <p className="font-mono text-[11px] text-ink-muted">
                 Menampilkan {posts.length} dari {total} postingan.
               </p>
             </div>
@@ -97,7 +104,7 @@ export default async function FeedPage({
       }
       aside={
         <>
-          <section className="card p-4" aria-label="Komunitas">
+          <section className="rail-card p-5" aria-label="Komunitas">
             <RailTitle
               title="Komunitas"
               link={{ href: "/communities", label: "Lihat semua" }}
@@ -105,13 +112,13 @@ export default async function FeedPage({
             <CommunityRows communities={communities} />
           </section>
 
-          <section className="card p-4" aria-label="Permintaan teman">
+          <section className="rail-card p-5" aria-label="Permintaan teman">
             <RailTitle
               title="Permintaan teman"
               link={{ href: "/friends", label: "Kelola" }}
             />
             {incoming.length === 0 ? (
-              <p className="mt-3 text-sm text-ink-muted">
+              <p className="mt-3 text-[13px] text-ink-muted">
                 Belum ada permintaan masuk.
               </p>
             ) : (

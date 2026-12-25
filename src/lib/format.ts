@@ -6,11 +6,6 @@ export function initials(fullName: string): string {
   return (words[0][0] + words[1][0]).toUpperCase();
 }
 
-/* Warna avatar bergilir 4 tone berdasarkan student_id (stabil, tidak random). */
-export function avatarTone(studentId: number): 0 | 1 | 2 | 3 {
-  return (((studentId - 1) % 4) as 0 | 1 | 2 | 3);
-}
-
 const dateFormatter = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric" });
 const monthFormatter = new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric" });
 

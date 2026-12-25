@@ -1,0 +1,56 @@
+[
+ {
+  "path": "/",
+  "sw": 390,
+  "cw": 390,
+  "over": 0,
+  "u24": 0,
+  "u44": 0,
+  "samples": []
+ },
+ {
+  "path": "/friends",
+  "sw": 390,
+  "cw": 390,
+  "over": 0,
+  "u24": 0,
+  "u44": 6,
+  "samples": []
+ },
+ {
+  "path": "/communities",
+  "sw": 390,
+  "cw": 390,
+  "over": 0,
+  "u24": 0,
+  "u44": 5,
+  "samples": []
+ },
+ {
+  "path": "/profile/devante",
+  "sw": 390,
+  "cw": 390,
+  "over": 0,
+  "u24": 0,
+  "u44": 7,
+  "samples": []
+ },
+ {
+  "path": "/posts/1",
+  "sw": 390,
+  "cw": 390,
+  "over": 0,
+  "u24": 0,
+  "u44": 5,
+  "samples": []
+ },
+ {
+  "path": "/communities/1",
+  "sw": 390,
+  "cw": 390,
+  "over": 0,
+  "u24": 0,
+  "u44": 10,
+  "samples": []
+ }
+]

@@ -14,8 +14,14 @@ export function DeletePostButton({ postId }: { postId: number }) {
       }}
     >
       <input type="hidden" name="post_id" value={postId} />
-      <button type="submit" aria-label="Hapus postingan" title="Hapus postingan" className="icon-btn hover:text-danger">
-        <Icon name="trash" size={18} />
+      <button
+        type="submit"
+        aria-label="Hapus postingan"
+        title="Hapus postingan"
+        className="chip chip-danger gap-1.5"
+      >
+        <Icon name="trash" size={16} />
+        <span className="hidden sm:inline">Hapus</span>
       </button>
     </form>
   );

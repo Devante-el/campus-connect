@@ -28,15 +28,17 @@ export function RespondForms({ requesterId, compact = false }: { requesterId: nu
 export function AddFriendForm({
   targetId,
   compact = false,
+  label,
 }: {
   targetId: number;
   compact?: boolean;
+  label?: string;
 }) {
   return (
     <form action={sendFriendRequestAction}>
       <input type="hidden" name="target_id" value={targetId} />
       <button type="submit" className={`btn btn-secondary ${compact ? "btn-sm" : ""}`}>
-        Tambah teman
+        {label ?? "Tambah teman"}
       </button>
     </form>
   );

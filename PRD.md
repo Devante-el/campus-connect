@@ -57,11 +57,15 @@ Daftar ini yang menahan scope creep:
 
 ## Design reference
 
-**Ada — dibuat user dengan Google Stitch (17 Des), 8 screenshot di**
-`C:\Users\ASUS\Documents\Workspace\references\campus_connect_reference`.
-User memberi izin improvisasi ("boleh improvisasi supaya tidak sloppy"). Brief fitur + user flow:
-`design.md`; token warna/tipografi hasil terjemahan referensi ada di `src/app/globals.css`
-(`@theme`), catatan implementasi di bagian 11 `design.md`.
+**Ada — v3 (25 Des 2026): set Stitch baru** `Workspace/references/campus_connect_reference` (14 layar, token Material 3, sidebar transparan tanpa kotak container sesuai permintaan user). Arah, token, pemetaan panel ada di `design.md` § 0x dan `src/app/globals.css`. Riwayat: v2 = pin Pinterest (24 Des, arsip di `design.md` § 0); v1 = set Stitch 17 Des.
+
+**Arsip v2 (24 Des 2026): pin Pinterest** `https://id.pinterest.com/pin/4574037118044988/`
+(salinan `design/reference-pin/pin-4574037118044988.jpg`). User minta merombak UI yang lama karena
+terasa membosankan; pin dipakai sebagai referensi struktur & bahasa visual (gelap, serif editorial,
+dock kaca, aksen hangat). Arah, token, pemetaan panel ada di `design.md` § 0 dan `src/app/globals.css`.
+Riwayat: v1 dibuat user dengan Google Stitch (17 Des), 8 screenshot di
+`C:\Users\ASUS\Documents\Workspace\references\campus_connect_reference`; izin improvisasi tetap berlaku
+("boleh improvisasi supaya tidak sloppy"). Brief fitur + user flow tetap `design.md` bagian 1–10.
 
 Tambahan dari user (17 Des): **toggle dark theme, default mengikuti sistem** (`prefers-color-scheme`),
 pilihan manual disimpan di `localStorage`.

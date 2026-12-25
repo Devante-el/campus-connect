@@ -1,14 +1,140 @@
 # Campus Connect — Design Brief
 
 Fitur dan user flow untuk pembuatan referensi desain UI.
-Status: referensi untuk desainer (user) — belum ada desain.
-Last updated: 2026-12-17
+Status: implementasi arah v3 (25 Des 2026) dari set Stitch baru `Workspace/references/campus_connect_reference`; brief layar & alur tetap di bawah.
+Last updated: 2026-12-25
 
 Dokumen ini menjawab: **layar apa saja yang ada, isinya apa, aksinya apa, state-nya apa, dan
 alurnya bagaimana.** Arah visual (warna, tipografi, bentuk, ikon, suasana) sepenuhnya keputusan
 desainer — tidak ditentukan di sini.
 
 Berkas terkait: `PRD.md` (scope & data model), `db/schema.sql` (tabel & constraint).
+
+
+## 0x. Arah desain v3 (25 Des 2026) — referensi Stitch baru (menggantikan v2)
+
+Sumber: `C:\Users\ASUS\Documents\Workspace\references\campus_connect_reference\stitch_campus_connect_social_network_ui\`
+(14 layar: `feed_utama_post`, `feed_utama_post_dark`, `feed_utama_post_mobile`, `detail_post`,
+`detail_post_dark`, `detail_post_mobile`, `profil*`, `teman*`, `komunitas*`, `detail_komunitas_informatika*`,
+`pilih_akun_demo_login*`; tiap layar punya `code.html` + `screen.png`; token di
+`campus_connect_design_system.md`, catatan di `design_8c3d86.md`). User minta desain dibuat seperti
+referensi ini, dengan catatan tegas: **sidebar harus persis referensi dan tidak punya kotak container
+sendiri** — menempel transparan di kanvas, seperti `code.html` (aside `w-60 p-6`, tanpa bg/border/shadow).
+
+**Design Read:** aplikasi sosial kampus dua tema (terang lavendel sebagai tampilan referensi utama,
+gelap navy sebagai pasangan), kartu putih/gelap radius besar dengan pita gradien indigo→magenta di
+puncak kartu pada referensi (diimplementasikan indigo→violet, lihat catatan gradien di bawah), pil
+untuk semua aksi/badge, sans geometris (Instrument Sans) untuk judul & nama, Plus Jakarta Sans untuk
+body, Red Hat Mono untuk handle/timestamp/counter.
+
+### Pemetaan panel (referensi → Campus Connect)
+| Wilayah referensi | Di Campus Connect |
+| --- | --- |
+| Sidebar `w-60 p-6` transparan: brand tile gradien + "Campus Connect", 4 nav item (aktif pill putih/gelap), kartu akun bawah (avatar ring, "Masuk sebagai", nama, pill "Ganti akun") | `SideNav`: struktur sama, tanpa container box; toggle tema kecil ditambahkan di baris bawah kartu akun (fitur yang diminta user 17 Des) |
+| Top bar HP 60px: brand + nama depan + "Ganti akun"; bottom nav bar penuh 4 item, pill aktif lavender | `MobileTopBar` (tanpa menu hamburger) + `BottomNav` grid 4 kolom; toggle tema ikon di kanan top bar |
+| Feed sheet tunggal berstripe: composer + divider + daftar post | `sheet` di `/`: stripe, `PostComposer embedded`, `PostCard embedded` dipisah garis; sidebar kanan 2 rail-card (Komunitas, Permintaan teman) |
+| Kartu post: avatar lingkaran berwarna, nama + @handle mono + waktu mono, badge komunitas lavender, pill suka/komentar, Hapus merah di kanan | `PostCard`: 5 tone avatar dari `student_id % 5`, badge pill, chip suka (`chip-on` saat disukai) + "Lihat komentar", delete `chip-danger` |
+| Profil: banner gradien tinggi, avatar ring gradien, nama 28px + badge, bio, meta, divider, 5 stat tile lavender | Kartu profil di `/profile/[username]` + daftar Postingan; rail kanan Teman & Komunitas |
+| Komunitas: kartu ikon lingkaran berwarna, judul 18px, badge Diikuti, meta anggota/admin, deskripsi, footer "Buka komunitas →" + Keluar | `/communities`; hero detail komunitas: banner 80–96px, ikon 56px tone, judul 23–26px, badge Anggota, tombol Gabung/Keluar |
+| Login: panel tengah 620px berstripe, brand di atas, grid 2 kolom akun lavender | `/login`: akun aktif ditandai border primary + bg primary-soft + badge "Aktif"; ThemeToggle kanan atas |
+| Search/filter card berstripe: input pill dengan ikon + baris filter pill aktif gradien | `/friends` & `/communities` |
+| Komentar: kartu terpisah, tiap komentar tile lavender/gelap, form dengan avatar + textarea + counter mono | `/posts/[post_id]` |
+
+### Token (sumber sebenarnya `src/app/globals.css`)
+- **Terang:** background `#FBF8FF`, cards `#FFFFFF`, container `#EEEDF7`, low `#F4F2FD`, high `#E8E7F1`,
+  highest `#E3E1EC`, variant `#E3E0F4`, on-surface `#1A1B22`, on-surface-variant `#464555`, outline `#777587`,
+  outline-variant `#C7C4D8`, primary `#3525CD`, on-primary `#FFFFFF`, primary-container `#4F46E5`,
+  secondary `#B5005D`, secondary-container `#DA2676`, tertiary `#7E3000`, error `#BA1A1A`.
+- **Gelap:** background `#12131A`, cards `#1A1B22`, container `#1E1F26`, high `#292931`, highest `#33343C`,
+  lowest `#0D0E15`, on-surface `#E3E1EC`, on-surface-variant `#C7C4D8`, outline `#918FA1`,
+  outline-variant `#464555`, primary `#C3C0FF`, on-primary `#1D00A5`, primary-container `#4F46E5`,
+  secondary `#FFB1C7`, secondary-container `#BE0062`, tertiary `#FFB695`, error `#FFB4AB`.
+- **Gradien implementasi (25 Des):** referensi memakai indigo→magenta (`#3525CD → #4F46E5 → #DA2676`
+  terang; `#4F46E5 → #BE0062` gelap). Gate `sloplint` 2a melarang gradien ungu→pink, jadi gradien pita,
+  dot, tile brand, dan tombol aksi disetel ke satu keluarga indigo–violet:
+  terang `#3525CD → #4F46E5 → #7C6CF2` (pita/dot/tile) dan aksi `#3525CD → #4F46E5 → #4F46E5`;
+  gelap `#4F46E5 → #6D5DF6 → #9A8CFF` dan aksi `#4F46E5 → #5B4CE6 → #5B4CE6`; teks aksi `#FBFAFF`.
+  Token pink referensi tetap ada (`--secondary #B5005D`, `--secondary-container #DA2676` terang;
+  `--secondary #FFB1C7`, `--secondary-container #BE0062` gelap) untuk aksen/ikon, tidak dipakai di gradien.
+  Avatar 5 tone: indigo, lavender, blue-violet, brown, crimson (token `--av-0..4`).
+- **Implementasi & verifikasi (25 Des 2026):** seluruh komponen dan halaman ditulis ulang mengikuti
+  kontrak `design/refactor-ui-spec.md`. Sidebar `SideNav` adalah `<aside>` transparan 240px
+  (`background rgba(0,0,0,0)`, border 0, radius 0, shadow none) dengan item nav aktif pill dan kartu
+  akun bawah; tidak ada kotak container sidebar. `PostComposer embedded` memakai padding `px-5 py-5
+  sm:px-6` di dalam sheet feed sehingga counter/`Posting` sejajar padding kartu. `npx tsc --noEmit`
+  dan `npm run lint` bersih; `npm run build` sukses (7/7 rute); `sloplint` clean 27 file; tidak ada
+  horizontal overflow di 1280px maupun 390px untuk `/`, `/friends`, `/communities`, `/communities/1`,
+  `/profile/devante`, `/posts/1`; bottom nav HP 390×57 dengan 4 item 91×52. Screenshot:
+  `design/review-v3/` (terang/gelap desktop 1280 + HP 390).
+- **Tipografi:** Instrument Sans 500–700 (brand, judul halaman 22px, nama, angka statistik),
+  Plus Jakarta Sans 400–700 (body/label), Red Hat Mono 400–500 (handle, timestamp, counter).
+- **Bentuk:** kartu 24px, rail card 20px, tile/komentar 16px, input 14px, semua tombol/badge/chip pill;
+  garis hairline `outline-variant` dengan opacity; shadow sangat halus (terang) / nyaris rata (gelap).
+- **Tema:** tetap atribut `data-theme` + localStorage `cc-theme`, default ikut sistem. Toggle ada di
+  kartu akun sidebar (desktop), top bar HP, login, dan halaman error 404.
+
+### Catatan keputusan yang disengaja
+- Sidebar **tanpa kotak container**: tidak ada `background`, `border`, `radius`, `shadow`, atau card
+  pembungkus pada `<aside>`; pill hanya pada item aktif dan kartu akun (sesuai `code.html` referensi).
+- Bottom nav HP berupa bar penuh (bukan floating dock kaca) mengikuti referensi v3; dock v2 dihapus.
+- Copy/angka/nama placeholder Stitch tidak dibawa; data nyata dari seed PostgreSQL dipakai.
+- Batch spam ikon/dot tambahan tidak ditambahkan; gradien hanya pada stripe, tile brand, tombol aksi,
+  tab aktif, dan dot penanda judul halaman.
+- Font v2 (Inter) diganti mengikuti design system referensi v3 (Instrument Sans + Plus Jakarta Sans + Red Hat Mono).
+
+---
+
+## 0. Arah desain v2 (24 Des 2026) — referensi pin Pinterest (arsip, digantikan v3)
+
+Referensi: https://id.pinterest.com/pin/4574037118044988/ (konsep "Casino Social App", dua layar: gelap dan
+terang). Salinan gambar: `design/reference-pin/pin-4574037118044988.jpg`. Pin milik orang lain adalah
+referensi **struktur dan bahasa visual**, bukan spec: nama, angka, copy, dan konten kasino tidak dibawa.
+
+**Design Read:** aplikasi sosial kampus untuk mahasiswa, bahasa visual editorial gelap (serif display +
+permukaan gelap berlapis + satu aksen hangat), dial ENERGY 2 / RHYTHM 2 / MOTION 1.
+
+### Pemetaan panel (wilayah referensi → fungsi Campus Connect)
+
+| Wilayah referensi | Di Campus Connect |
+| --- | --- |
+| Header brand: logo sparkle gradient + wordmark serif + ikon kanan | Sidebar desktop dan top bar HP: spark gradient + "Campus Connect" serif, toggle tema, menu akun |
+| Rail avatar "Your Casino's" dengan dot hijau online | Tidak disalin: aplikasi tidak punya data presence, jadi tidak ada dot hijau palsu. Rel kanan tetap memakai data nyata (komunitas, permintaan teman, saran teman) |
+| Kartu live full-bleed dengan badge LIVE oranye | Kartu post solid tanpa foto (aplikasi tidak punya unggah gambar): nama penulis serif, badge komunitas netral, chip like/komentar |
+| Floating glass dock bulat | Bottom nav HP: dock kaca mengambang, 4 tujuan, label kecil, penanda aktif pill amber |
+| Dark glass sheet profil: nama serif besar, @handle, statistik angka besar, chip | Header profil: avatar cincin gradient, nama serif besar, @username, baris statistik angka serif, bio; kartu tema terang memakai lembar terang |
+| Pill "Edit Profile" hitam (di layar terang) | Tombol primer pill: amber di gelap, hitam di terang. Tombol sekunder tetap 14px bergaris supaya bentuk tidak seragam |
+| Sparkle 4 sudut gradient | Tanda merek (satu-satunya glow) + dot gradient penanda halaman aktif di nav |
+| Badge tanggal biru, label micro-caps, glass di banyak elemen | Tidak disalin: tidak ada biru tambahan, label memakai sans kalimat biasa (bukan caps bertracking), kaca hanya di dock |
+
+### Token (sumber sebenarnya di `src/app/globals.css`)
+
+- **Gelap (tampilan utama referensi):** canvas `#0B0B0D`, surface `#151518`, surface-2 `#1E1E22`,
+  surface-3 `#101013`, ink `#F2F2EF`, ink-muted `#A3A3AB`, line `#2A2A30`, line-strong `#74747F`,
+  primary (amber) `#F2C879` dengan on-primary `#1A1405`, primary-soft `#2C2517`, danger `#FF9B8F`.
+- **Terang:** canvas `#EBECEE` (abu, bukan putih), surface `#F8F8F7`, surface-2 `#E2E4E7`,
+  surface-3 `#F2F2F1`, ink `#131415`, ink-muted `#565A63`, line `#D6D9DD`, line-strong `#7B818B`,
+  primary `#17181B` (pill hitam) dengan on-primary `#F7F7F5`, primary-soft `#E3E5E8`.
+- **Aksen gradient** (hanya spark merek, dot aktif nav, cincin avatar profil): `#FFD27A` → `#FF9A4D` → `#FF5A2B`
+  (keluarga hangat yang sama dengan amber primer; lilac-pink dari referensi dihindari karena aturan 2a melarang gradient ungu-ke-pink).
+- **Tema:** atribut `data-theme="dark"` di `<html>`; token gelap ada di `:root[data-theme="dark"]`.
+- **Tipografi:** Inter (judul halaman, brand sidebar, nama penulis, nama profil, angka statistik; bobot 600,
+  tracking -0.025em) menggantikan Instrument Serif sesuai contoh user 24 Des (gambar "Oliver Bennet", sans
+  neo-grotesque) + Plus Jakarta Sans (teks UI, handle, label). Mono dihapus.
+- **Bentuk:** kartu 24px, header komunitas 28px, field 16px, tombol primer & chip pill, tombol sekunder/quiet
+  14px, ikon bulat 44px, badge pill. Satu bayangan halus di kartu; dock punya bayangan sendiri.
+- **Kaca:** hanya dock bawah HP (`.glass-bar`: blur 22px + tint 68% gelap / 78% terang, fallback solid lewat
+  `@supports`). Sidebar, kartu, top bar HP, dan panel menu solid.
+- **Motion:** transisi hover/tekan saja (MOTION 1); semuanya berhenti pada `prefers-reduced-motion`.
+- **Tema:** gelap adalah tampilan utama referensi, tetapi default tetap mengikuti sistem (permintaan user 17 Des)
+  dengan toggle tersimpan di `cc-theme`.
+
+### Catatan keputusan yang disengaja
+
+- Label micro-caps bertracking dari referensi tidak disalin (hallmark #9); diganti sans 12–15px sentence case.
+- Glow hanya pada spark merek, glass hanya pada dock, gradient hanya pada spark/dot aktif/cincin avatar profil.
+- Warna status (coral/ok/info) dari konsep kasino tidak dipindahkan; badge hanya memakai token netral/soft/contrast
+  untuk state nyata (Diikuti, Anggota, Admin, Menunggu).
+- Tidak ada perubahan fitur, rute, data, atau brief layar bagian 1–10; perubahan hanya lapisan visual.
 
 ---
 
