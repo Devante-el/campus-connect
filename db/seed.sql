@@ -1,7 +1,9 @@
--- Campus Connect — data seed (12 mahasiswa, 4 komunitas, 30 post, ~40 komentar, like, pertemanan)
+-- Campus Connect — data seed RESET LOKAL (12 mahasiswa, 4 komunitas, 30 post, ~40 komentar, like, pertemanan)
 --
--- Jalankan lewat `npm run db:reset` (scripts/db-reset.mjs), atau manual dengan psql:
+-- PERINGATAN: file ini DESTRUKTIF (TRUNCATE semua 7 tabel aplikasi). Hanya untuk reset lokal
+-- lewat `npm run db:reset` (scripts/db-reset.mjs), atau manual dengan psql ke database lokal:
 --   psql ".../campus_connect" -v ON_ERROR_STOP=1 -f db/seed.sql
+-- Untuk Neon/remote yang sudah berisi akun asli, pakai `npm run db:seed` (db/seed-demo.sql).
 --
 -- Id dipatok eksplisit supaya relasi antar-tabel di bawah gampang dibaca.
 -- Akibatnya sequence identity tidak ikut maju, jadi di akhir file di-setel ulang ke id maksimum.

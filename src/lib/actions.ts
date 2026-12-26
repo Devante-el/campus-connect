@@ -1,20 +1,38 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { auth } from "./auth/server";
 import { pool } from "./db";
-import { VIEWER_COOKIE } from "./session";
+import { getAuthUser, getStudentByAuthId } from "./session";
 import type { ActionState } from "./types";
 
-/* Semua aksi di bawah butuh viewer yang benar-benar ada di tabel students. */
+/* Semua aksi di bawah butuh profil students yang terhubung ke user Neon Auth. */
 async function requireViewerId(): Promise<number> {
-  const jar = await cookies();
-  const id = Number(jar.get(VIEWER_COOKIE)?.value);
-  if (!Number.isInteger(id)) throw new Error("Belum masuk sebagai mahasiswa.");
-  const { rowCount } = await pool.query("select 1 from students where student_id = $1", [id]);
-  if (!rowCount) throw new Error("Mahasiswa tidak ditemukan.");
-  return id;
+  const user = await getAuthUser();
+  if (!user) throw new Error("Belum masuk sebagai mahasiswa.");
+  const viewer = await getStudentByAuthId(user.id);
+  if (!viewer) throw new Error("Profil mahasiswa belum dibuat.");
+  return viewer.student_id;
+}
+
+/* Padanan pesan error Neon Auth: jangan bocorkan detail internal ke UI. */
+function mapAuthError(error: { status?: number; message?: string } | null, fallback: string): string {
+  const status = error?.status ?? 0;
+  const message = (error?.message ?? "").toLowerCase();
+  if (status === 429 || message.includes("too many") || message.includes("rate limit")) {
+    return "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.";
+  }
+  if (message.includes("already exists") || message.includes("already registered") || message.includes("user exists")) {
+    return "Email sudah terdaftar. Silakan masuk.";
+  }
+  if (message.includes("password") && (message.includes("at least") || message.includes("too short") || message.includes("minimum"))) {
+    return "Password minimal 8 karakter.";
+  }
+  if (status === 401 || message.includes("invalid") || message.includes("credential") || message.includes("password")) {
+    return "Email atau password salah.";
+  }
+  return fallback;
 }
 
 /* Semua halaman di bawah root memakai data yang berubah, jadi revalidate semuanya. */
@@ -27,20 +45,85 @@ function toInt(value: FormDataEntryValue | null): number | null {
   return Number.isInteger(n) ? n : null;
 }
 
-export async function loginAction(formData: FormData): Promise<void> {
-  const id = toInt(formData.get("student_id"));
-  if (id === null) redirect("/login");
-  const { rowCount } = await pool.query("select 1 from students where student_id = $1", [id]);
-  if (!rowCount) redirect("/login");
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const USERNAME_RE = /^[a-z0-9_]{3,30}$/;
 
-  const jar = await cookies();
-  jar.set(VIEWER_COOKIE, String(id), {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 30,
-  });
+export async function signInAction(formData: FormData): Promise<ActionState> {
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const password = String(formData.get("password") ?? "");
+  if (!EMAIL_RE.test(email)) return { error: "Format email belum benar." };
+  if (!password) return { error: "Password wajib diisi." };
+
+  const { error } = await auth.signIn.email({ email, password });
+  if (error) {
+    console.error("[auth] signIn failed", error.status, error.code);
+    return { error: mapAuthError(error, "Gagal masuk. Coba lagi.") };
+  }
   redirect("/");
+}
+
+export async function signUpAction(formData: FormData): Promise<ActionState> {
+  const name = String(formData.get("name") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const password = String(formData.get("password") ?? "");
+  if (name.length < 2 || name.length > 80) return { error: "Nama harus 2-80 karakter." };
+  if (!EMAIL_RE.test(email)) return { error: "Format email belum benar." };
+  if (password.length < 8) return { error: "Password minimal 8 karakter." };
+  if (password.length > 128) return { error: "Password maksimal 128 karakter." };
+
+  const { error } = await auth.signUp.email({ name, email, password });
+  if (error) {
+    console.error("[auth] signUp failed", error.status, error.code);
+    return { error: mapAuthError(error, "Pendaftaran gagal. Coba lagi.") };
+  }
+  redirect("/onboarding");
+}
+
+export async function completeOnboardingAction(formData: FormData): Promise<ActionState> {
+  const user = await getAuthUser();
+  if (!user) redirect("/login");
+
+  const existing = await getStudentByAuthId(user.id);
+  if (existing) redirect("/");
+
+  const username = String(formData.get("username") ?? "").trim().toLowerCase();
+  const fullName = String(formData.get("full_name") ?? "").trim();
+  const bio = String(formData.get("bio") ?? "").trim();
+  const email = (user.email ?? "").trim().toLowerCase();
+
+  if (!USERNAME_RE.test(username)) {
+    return { error: "Username harus 3-30 karakter: huruf kecil, angka, atau underscore." };
+  }
+  if (fullName.length < 2 || fullName.length > 80) return { error: "Nama lengkap harus 2-80 karakter." };
+  if (bio.length > 160) return { error: "Bio maksimal 160 karakter." };
+  if (!EMAIL_RE.test(email)) return { error: "Akun Neon Auth belum punya email yang valid." };
+
+  try {
+    await pool.query(
+      "insert into students (auth_user_id, username, email, full_name, bio) values ($1, $2, $3, $4, $5)",
+      [user.id, username, email, fullName, bio || null],
+    );
+  } catch (error) {
+    const pgError = error as { code?: string; constraint?: string };
+    if (pgError.code === "23505") {
+      return {
+        error: pgError.constraint === "students_username_key"
+          ? "Username sudah dipakai. Coba yang lain."
+          : "Email ini sudah dipakai profil lain. Gunakan email lain.",
+      };
+    }
+    console.error("[auth] onboarding insert failed", pgError.code, pgError.constraint);
+    return { error: "Profil gagal disimpan. Coba lagi." };
+  }
+
+  revalidateApp();
+  redirect("/");
+}
+
+export async function signOutAction(): Promise<void> {
+  const { error } = await auth.signOut();
+  if (error) console.error("[auth] signOut failed", error.status, error.code);
+  redirect("/login");
 }
 
 export async function createPostAction(formData: FormData): Promise<ActionState> {

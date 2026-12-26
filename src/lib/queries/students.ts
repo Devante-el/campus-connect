@@ -3,11 +3,6 @@ import type { JoinedCommunity, PersonLite, ProfileStats, Relation, Student } fro
 
 const PUBLIC_COLUMNS = "student_id, username, full_name, bio, created_at";
 
-export async function getAllStudents(): Promise<Student[]> {
-  const { rows } = await pool.query<Student>(`select ${PUBLIC_COLUMNS} from students order by full_name`);
-  return rows;
-}
-
 export async function getStudentByUsername(username: string): Promise<Student | null> {
   const { rows } = await pool.query<Student>(`select ${PUBLIC_COLUMNS} from students where username = $1`, [username]);
   return rows[0] ?? null;

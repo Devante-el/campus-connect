@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Student } from "@/lib/types";
+import { signOutAction } from "@/lib/actions";
 import { Avatar } from "./avatar";
 import { Icon, type IconName } from "./icons";
 import { ThemeToggle } from "./theme-toggle";
@@ -88,10 +89,12 @@ export function SideNav({ viewer }: { viewer: Student }) {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Link href="/login" className="btn btn-secondary flex-1 text-primary-text">
-            <Icon name="swap" size={15} />
-            Ganti akun
-          </Link>
+          <form action={signOutAction} className="flex-1">
+            <button type="submit" className="btn btn-secondary w-full text-primary-text">
+              <Icon name="swap" size={15} />
+              Keluar
+            </button>
+          </form>
           <ThemeToggle />
         </div>
       </div>
@@ -129,7 +132,7 @@ export function BottomNav({ viewer }: { viewer: Student }) {
   );
 }
 
-/* Top bar HP: brand + nama depan + Ganti akun + toggle tema; tanpa menu disclosure. */
+/* Top bar HP: brand + nama depan + tombol keluar + toggle tema; tanpa menu disclosure. */
 export function MobileTopBar({ viewer }: { viewer: Student }) {
   const firstName = viewer.full_name.trim().split(/\s+/)[0] ?? viewer.full_name;
 
@@ -140,9 +143,11 @@ export function MobileTopBar({ viewer }: { viewer: Student }) {
         <span className="hidden font-body text-[12.5px] font-medium text-ink-muted sm:inline">
           {firstName}
         </span>
-        <Link href="/login" className="btn btn-secondary btn-sm px-3 text-primary-text">
-          Ganti akun
-        </Link>
+        <form action={signOutAction}>
+          <button type="submit" className="btn btn-secondary btn-sm px-3 text-primary-text">
+            Keluar
+          </button>
+        </form>
         <ThemeToggle />
       </div>
     </header>

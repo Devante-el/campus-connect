@@ -17,7 +17,13 @@ function readDatabaseUrl() {
   return line.slice("DATABASE_URL=".length).trim().replace(/^["']|["']$/g, "");
 }
 
-const client = new pg.Client({ connectionString: readDatabaseUrl() });
+const databaseUrl = readDatabaseUrl();
+const host = new URL(databaseUrl).hostname;
+const isLocal = host === "localhost" || host === "127.0.0.1" || host === "::1";
+if (process.env.NODE_ENV === "production" || !isLocal) {
+  throw new Error("db:reset hanya boleh di Postgres lokal (localhost). Database remote/Neon pakai npm run db:migrate.");
+}
+const client = new pg.Client({ connectionString: databaseUrl });
 await client.connect();
 try {
   await client.query(readFileSync(path.join(root, "db/schema.sql"), "utf8"));
